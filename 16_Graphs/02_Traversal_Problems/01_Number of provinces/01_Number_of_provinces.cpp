@@ -1,4 +1,4 @@
-//Problem Link : https://www.geeksforgeeks.org/problems/number-of-provinces/1
+//Problem Link : https://leetcode.com/problems/number-of-provinces/description/
 #include<bits/stdc++.h>
 using namespace std;
 
