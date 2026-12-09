@@ -1,3 +1,6 @@
+//Problem Link : 
+// BFS : https://www.geeksforgeeks.org/problems/bfs-traversal-of-graph/1
+// DFS : http://geeksforgeeks.org/problems/depth-first-traversal-for-a-graph/1
 #include<bits/stdc++.h>
 using namespace std;
 
