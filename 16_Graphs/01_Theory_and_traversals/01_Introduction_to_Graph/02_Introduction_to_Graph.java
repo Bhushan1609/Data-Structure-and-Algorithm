@@ -57,7 +57,7 @@ public class Java{
         String input_file=sc.nextLine();
 
         int nodes=6;
-        List<List<Integer>> input = new ArrayList<>();
+        List<List<Integer>> input=new ArrayList<>();
         input.add(Arrays.asList(1,4));
         input.add(Arrays.asList(1,2));
         input.add(Arrays.asList(2,5));
