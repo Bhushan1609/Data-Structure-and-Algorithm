@@ -2,12 +2,17 @@
 #include<bits/stdc++.h>
 using namespace std;
 
-vector<vector<int>> updateMatrix(vector<vector<int>>& mat) {
-    int n=mat.size(),m=mat[0].size();
-    vector<vector<bool>>visited(n,vector<bool>(m,0));
-    vector<vector<int>>distMat(n,vector<int>(m,0));
+int movex[]={0,1,0,-1,-1,-1,1,1};
+int movey[]={-1,0,1,0,-1,+1,1,-1};
+
+vector<vector<int>> bfs(vector<vector<int>>&mat){
+    int n=mat.size();
+    int m=mat[0].size();
+    vector<vector<bool>>visited(n,vector<bool>(m,false));   // SC - O(n*m)
     queue<pair<pair<int,int>,int>>q;
-    for(int i=0;i<n;i++){
+    vector<vector<int>>ans=mat;     // SC - O(n*m)
+
+    for(int i=0;i<n;i++){               // TC - O(n*m)
         for(int j=0;j<m;j++){
             if(mat[i][j]==0){
                 q.push({{i,j},0});
@@ -15,24 +20,25 @@ vector<vector<int>> updateMatrix(vector<vector<int>>& mat) {
             }
         }
     }
-    while(!q.empty()){
-        int row=q.front().first.first;
-        int col=q.front().first.second;
-        int dist=q.front().second;
+
+    while(!q.empty()){                  // TC - O(n*m)
+        auto temp=q.front();
         q.pop();
-        distMat[row][col]=dist;
-        int drow[4]={-1,0,+1,0};
-        int dcol[4]={0,1,0,-1};
-        for(int i=0;i<4;i++){
-            int newrow=row+drow[i];
-            int newcol=col+dcol[i];
-            if(newrow>=0 && newrow<n && newcol>=0 && newcol<m && !visited[newrow][newcol]){
-                q.push({{newrow,newcol},dist+1});
-                visited[newrow][newcol]=true;
+        int x=temp.first.first;
+        int y=temp.first.second;
+        int dist=temp.second;
+        ans[x][y]=dist;
+        for(int it=0;it<4;it++){
+            int newx=x+movex[it];
+            int newy=y+movey[it];
+            if(newx>=0 && newx<n && newy>=0 && newy<m && mat[newx][newy]==1 && !visited[newx][newy]){
+                q.push({{newx,newy},dist+1});
+                visited[newx][newy]=true;
             }
         }
     }
-    return distMat;
+
+    return ans;
 }
 
 int main(){
@@ -40,11 +46,16 @@ int main(){
         freopen("input.txt","r",stdin);
         freopen("output.txt","w",stdout);
     #endif
+
     vector<vector<int>>mat={{0,0,0},{0,1,0},{0,0,0}};
-    for(auto &vec:updateMatrix(mat)){
-        for(auto &num:vec){
+
+    mat=bfs(mat);
+
+    for(auto &vec:mat){
+        for(auto &num:vec)
             cout<<num<<" ";
-        }cout<<endl;
+        cout<<endl;
     }
+
     return 0;
 }
