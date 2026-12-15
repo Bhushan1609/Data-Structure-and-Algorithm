@@ -2,47 +2,55 @@
 #include<bits/stdc++.h>
 using namespace std;
 
-void dfs(int i,int j,vector<vector<bool>>&visited,vector<vector<char>>&grid){
-    visited[i][j]=true;
-    int n=grid.size(),m=grid[i].size();
-    if(i+1<n && grid[i+1][j]=='1' && !visited[i+1][j])
-        dfs(i+1,j,visited,grid);
+int movex[]={0,1,0,-1,-1,-1,1,1};
+int movey[]={-1,0,1,0,-1,+1,1,-1};
 
-    if(i-1>=0 && grid[i-1][j]=='1' && !visited[i-1][j])
-        dfs(i-1,j,visited,grid);
-
-    if(j+1<m && grid[i][j+1]=='1' && !visited[i][j+1])
-        dfs(i,j+1,visited,grid);
+int bfs(vector<vector<char>>&grid){
+    int n=grid.size();
+    int m=grid[0].size();
+    int island=0;
+    vector<vector<bool>>visited(n,vector<bool>(m,false)); // SC - O(n*m)
     
-    if(j-1>=0 && grid[i][j-1]=='1' && !visited[i][j-1])
-        dfs(i,j-1,visited,grid);
-}
-
-int numIslands(vector<vector<char>>& grid) {
-        int cnt=0;
-        int n=grid.size(),m=grid[0].size();
-        vector<vector<bool>>visited(n,vector<bool>(m,false));
-        for(int i=0;i<n;i++){
-            for(int j=0;j<m;j++){
-                if(grid[i][j]=='1' && !visited[i][j]){
-                    cnt++,dfs(i,j,visited,grid);
+    for(int i=0;i<n;i++){               // O(n*m)
+        for(int j=0;j<m;j++){
+            if(grid[i][j]=='1' && !visited[i][j]){
+                queue<pair<int,int>>q;                  // SC - O(n*m) worst case if all elemets are '1'
+                q.push({i,j});
+                visited[i][j]=true;
+                island++;
+                while(!q.empty()){
+                    auto [x,y]=q.front();
+                    q.pop();
+                    for(int it=0;it<4;it++){
+                        int newx=x+movex[it];
+                        int newy=y+movey[it];
+                        if(newx>=0 && newx<n && newy>=0 && newy<m && grid[newx][newy]=='1' && !visited[newx][newy]){
+                            q.push({newx,newy});
+                            visited[newx][newy]=true;
+                        }
+                    }
                 }
+
             }
         }
-        return cnt;
     }
+
+    return island;
+}
 
 int main(){
     #ifndef ONLINE_JUDGE
         freopen("input.txt","r",stdin);
         freopen("output.txt","w",stdout);
     #endif
-    vector<vector<char>>grid={
+        
+    vector<vector<char>>input={
         {'1','1','1','1','0'},
-        {'1','1','1','1','0'},
-        {'1','1','1','1','0'},
-        {'1','1','1','1','0'},
+        {'1','1','0','1','0'},
+        {'1','1','0','0','0'},
+        {'0','0','0','0','0'}
     };
-    cout<<"Total Island are : "<<numIslands(grid)<<endl;
+
+    cout<<"Number of Island are : "<<bfs(input)<<endl;
     return 0;
 }
