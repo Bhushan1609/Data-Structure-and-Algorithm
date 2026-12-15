@@ -2,51 +2,69 @@
 #include<bits/stdc++.h>
 using namespace std;
 
-void dfs(int i,int j,vector<vector<bool>>&visited,vector<vector<int>>&grid){
-    int n=grid.size(),m=grid[0].size();
-    visited[i][j]=true;
-    int delrow[]={-1,0,1,0};
-    int delcol[]={0,1,0,-1};
-    for(int it=0;it<4;it++){
-        int newrow=i+delrow[it];
-        int newcol=j+delcol[it];
-        if(newrow>=0 && newrow<n && newcol>=0 && newcol<m && !visited[newrow][newcol] && grid[newrow][newcol]==1){
-            dfs(newrow,newcol,visited,grid);
+int movex[]={0,1,0,-1,-1,-1,1,1};
+int movey[]={-1,0,1,0,-1,+1,1,-1};
+
+int bfs(vector<vector<int>>&grid){
+    int n=grid.size();
+    int m=grid[0].size();
+    int ans=0;
+    vector<vector<bool>>visited(n,vector<bool>(m,false));   // SC - O(n*m)
+    queue<pair<int,int>>q;
+
+    for(int j=0;j<m;j++){
+        if(grid[0][j]==1 && !visited[0][j]){
+            q.push({0,j});
+            visited[0][j]=true;
+        }
+        if(grid[n-1][j]==1 && !visited[n-1][j]){
+            q.push({n-1,j});
+            visited[n-1][j]=true;
         }
     }
-}
 
-int numEnclaves(vector<vector<int>>& grid) {
-    int n=grid.size(),m=grid[0].size(),cnt=0;
-    vector<vector<bool>>visited(n,vector<bool>(m,false));
     for(int i=0;i<n;i++){
-        if(grid[i][0]==1 && !visited[i][0])
-            dfs(i,0,visited,grid);
-        
-        if(grid[i][m-1]==1 && !visited[i][m-1])
-            dfs(i,m-1,visited,grid);
-        
+        if(grid[i][0]==1 && !visited[i][0]){
+            q.push({i,0});
+            visited[i][0]=true;
+        }
+        if(grid[i][m-1]==1 && !visited[i][m-1]){
+            q.push({i,m-1});
+            visited[i][m-1]=true;
+        }
     }
-    for(int j=0;j<m;j++){
-        if(grid[0][j]==1 && !visited[0][j])
-            dfs(0,j,visited,grid);
-        
-        if(grid[n-1][j]==1 && !visited[n-1][j])
-            dfs(n-1,j,visited,grid);
-        
+
+    while(!q.empty()){                  // TC - O(n*m)
+        auto [x,y]=q.front();
+        q.pop();
+        for(int it=0;it<4;it++){
+            int newx=x+movex[it];
+            int newy=y+movey[it];
+            if(newx>=0 && newx<n && newy>=0 && newy<m && grid[newx][newy]==1 && !visited[newx][newy]){
+                q.push({newx,newy});
+                visited[newx][newy]=true;
+            }
+        }
     }
-    for(int i=0;i<n;i++)
-        for(int j=0;j<m;j++)
-            cnt+=(grid[i][j]==1 && !visited[i][j]);
-    return cnt;
+
+    for(int i=0;i<n;i++){
+        for(int j=0;j<m;j++){
+            ans+=(grid[i][j]==1 && !visited[i][j]);
+        }
     }
+
+    return ans;
+}
 
 int main(){
     #ifndef ONLINE_JUDGE
         freopen("input.txt","r",stdin);
         freopen("output.txt","w",stdout);
     #endif
+
     vector<vector<int>>grid={{0,0,0,0},{1,0,1,0},{0,1,1,0},{0,0,0,0}};
-    cout<<numEnclaves(grid)<<endl;
+
+    cout<<bfs(grid)<<endl;
+
     return 0;
 }
