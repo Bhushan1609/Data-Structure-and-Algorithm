@@ -2,72 +2,145 @@
 #include<bits/stdc++.h>
 using namespace std;
 
-// bool dfs(int node,vector<int>&visited,int color,vector<int>graphList[]){
-//     visited[node]=color;
-//     for(auto &adjNode:graphList[node]){
-//         if(visited[node]==visited[adjNode] && visited[adjNode]!=-1){
-//             return false;
-//         }else if(visited[adjNode]==-1){
-//             if(dfs(adjNode,visited,!color,graphList)==false)
-//                 return false;
-//         }
-//     }
-//     return true;
-// }
+class Graph{
+public:
+    int nodes;
+    bool directed,weighted; 
+    vector<vector<pair<int,int>>>adjlist;
+    vector<int>_bfs,_dfs;
 
-// bool isBipartite(vector<vector<int>>& graph) {
-//     int nodes=graph.size();
-//     vector<int>graphList[nodes];
-//     vector<int>visited(nodes,-1);
-//     for(int i=0;i<nodes;i++)
-//         for(int j=0;j<graph[i].size();j++)
-//             graphList[i].push_back(graph[i][j]);
-        
-//     for(int node=0;node<nodes;node++){
-//         if(visited[node]==-1){
-//             if(dfs(node,visited,0,graphList)==false)
-//                 return false;
-//         }
-//     }
-//     return true;
-// }
+    Graph(int nodes,vector<vector<int>>input,bool directed=false,bool weighted=false){
 
-bool isBipartite(vector<vector<int>>& graph) {
-    int nodes=graph.size();
-    vector<int>graphList[nodes];
-    vector<int>visited(nodes,-1);
-    queue<int>q;
-    for(int i=0;i<nodes;i++)
-        for(int j=0;j<graph[i].size();j++)
-            graphList[i].push_back(graph[i][j]);
-    
-    for(int node=0;node<nodes;node++){
-        if(visited[node]==-1){
-            q.push(node);
-            visited[node]=0;
-            while(!q.empty()){
-                int temp=q.front();
-                q.pop();
-                for(auto &adjNode:graphList[temp]){
-                    if(visited[temp]==visited[adjNode] && visited[adjNode]!=-1){
-                        return false;
-                    }else if(visited[adjNode]==-1){
-                        q.push(adjNode);
-                        visited[adjNode]=!(visited[temp]);
+        this->nodes=nodes;
+        this->directed=directed;
+        this->weighted=weighted;
+
+        // SC - O(V)+O(E)
+        adjlist.resize(nodes);             
+
+        // TC - O(V)for resize + O(E) for iterating over input 
+        for(auto &iterator:input){
+            int u=iterator[0];
+            int v=iterator[1];
+            int wt=(weighted?iterator[2]:0);
+            adjlist[u].push_back({v,wt});
+            if(!directed)
+                adjlist[v].push_back({u,wt});
+        }
+    }
+
+    // TC - O(V) + O(2E)
+    void printGraph(){                                                              
+        for(int node=0;node<nodes;node++){
+            cout<<"{"<<node<<"} : [";
+            for(auto &[adjNode,weight]:adjlist[node])
+                cout<<"{"<<adjNode<<","<<weight<<"} ";
+            cout<<"]"<<endl;
+        }
+    }
+
+    // TC - O(V+E)
+    // SC - O(2V)
+    void bfs(){
+        _bfs.clear();
+        vector<bool>visited(nodes,false); // SC - O(V)
+        for(int node=0;node<nodes;node++){  // TC - O(V)+O(E)
+            if(!visited[node]){
+                queue<int>q;            // SC - O(V)
+                q.push(node);
+                visited[node]=true;
+                while(!q.empty()){
+                    int frontNode=q.front();
+                    _bfs.push_back(frontNode);
+                    q.pop();
+                    for(auto &[adjNode,wt]:adjlist[frontNode]){
+                        if(!visited[adjNode]){
+                            q.push(adjNode);
+                            visited[adjNode]=true;
+                        }
                     }
                 }
             }
         }
+        print(_bfs);
+        return ;
     }
-    return true;
-}
+
+    void dfs_rec(int node,vector<bool>&visited){
+        visited[node]=true;
+        _dfs.push_back(node);
+        for(auto &[adjNode,wt]:adjlist[node]){
+            if(!visited[adjNode]){
+                dfs_rec(adjNode,visited);
+            }
+        }
+    }
+
+    void dfs(){
+        _dfs.clear();   
+        vector<bool>visited(nodes,false); // SC - O(V)
+        for(int node=0;node<nodes;node++){  // TC - O(V)+O(E)
+            if(!visited[node]){
+                dfs_rec(node,visited);  // SC - O(V for stack) 
+            }
+        }
+        print(_dfs);
+        return ;
+    }
+
+    void print(vector<int>&vec){
+        for(auto &num:vec)
+            cout<<num<<" ";
+        cout<<endl;
+    }
+
+    bool bipartite(){
+        vector<int>visited(nodes,-1);
+        queue<int>q;
+        for(int node=0;node<nodes;node++){
+            if(visited[node]==-1){
+                q.push(node);
+                visited[node]=0;
+                while(!q.empty()){
+                    auto tempNode=q.front();
+                    q.pop();
+                    for(auto [adjNode,wt]:adjlist[tempNode]){
+                        if(visited[adjNode]==-1){
+                            q.push(adjNode);
+                            visited[adjNode]=!(visited[tempNode]);
+                        }else{
+                            if(visited[tempNode]==visited[adjNode]){
+                                return false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return true;
+    }
+};
 
 int main(){
     #ifndef ONLINE_JUDGE
         freopen("input.txt","r",stdin);
         freopen("output.txt","w",stdout);
     #endif
-    vector<vector<int>>grid={{1,2,3},{0,2},{0,1,3},{0,2}};
-    cout<<isBipartite(grid)<<endl;
+
+    vector<vector<int>>graph={{1,2,3},{0,2},{0,1,3},{0,2}};
+
+    int nodes=graph.size();
+    vector<vector<int>>input;
+    for(int i=0;i<graph.size();i++){
+        for(auto &it:graph[i]){
+            input.push_back({i,it});
+        }
+    }
+
+    Graph newGraph=Graph(nodes,input,true);
+    newGraph.printGraph();
+    cout<<newGraph.bipartite()<<endl;
+    // newGraph.bfs();
+    // newGraph.dfs();
     return 0;
 }
