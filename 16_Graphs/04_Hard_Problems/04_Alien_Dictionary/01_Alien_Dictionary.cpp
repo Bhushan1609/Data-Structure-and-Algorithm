@@ -2,65 +2,184 @@
 #include<bits/stdc++.h>
 using namespace std;
 
-vector<int> topoSort(int k,vector<int>graphList[]){
-    int nodes=k;
-    vector<int>ans;
-    vector<int>indegree(nodes,0);
-    queue<int>q;
-    for(int i=0;i<nodes;i++){
-        for(auto &adjNode : graphList[i]){
-            indegree[adjNode]++;
-        }
-    }
-    for(int i=0;i<nodes;i++){
-        if(indegree[i]==0){
-            q.push(i);
-        }
-    }
-    while(!q.empty()){
-        int node=q.front();
-        q.pop();
-        ans.push_back(node);
-        for(auto &adjNode:graphList[node]){
-            indegree[adjNode]--;
-            if(indegree[adjNode]==0){
-                q.push(adjNode);
-            }
-        }
-    }
-    return ans;
-}
+class Graph{
+public:
+    int nodes;
+    bool directed,weighted; 
+    vector<vector<pair<int,int>>>adjlist;
+    vector<int>_bfs,_dfs;
 
-string getAlienLanguage(vector<string> &dictionary, int k)
-{
-    vector<int>graphList[k];
-    int n=dictionary.size();
-    string ans="";
-    for(int i=0;i<n-1;i++){
-        string s1=dictionary[i];
-        string s2=dictionary[i+1];
-        int len=min(s1.size(),s2.size());
-        for(int i=0;i<len;i++){
-            if(s1[i]!=s2[i]){
-                graphList[s1[i]-'a'].push_back(s2[i]-'a');
-                break;
+    Graph(int nodes,vector<vector<int>>input,bool directed=false,bool weighted=false){
+
+        this->nodes=nodes;
+        this->directed=directed;
+        this->weighted=weighted;
+
+        // SC - O(V)+O(E)
+        adjlist.resize(nodes);             
+
+        // TC - O(V)for resize + O(E) for iterating over input 
+        for(auto &iterator:input){
+            int u=iterator[0];
+            int v=iterator[1];
+            int wt=(weighted?iterator[2]:0);
+            adjlist[u].push_back({v,wt});
+            if(!directed)
+                adjlist[v].push_back({u,wt});
+        }
+    }
+
+    // TC - O(V) + O(2E)
+    void printGraph(){                                                              
+        for(int node=0;node<nodes;node++){
+            cout<<"{"<<node<<"} : [";
+            for(auto &[adjNode,weight]:adjlist[node])
+                cout<<"{"<<adjNode<<","<<weight<<"} ";
+            cout<<"]"<<endl;
+        }
+    }
+
+    // TC - O(V+E)
+    // SC - O(2V)
+    void bfs(){
+        _bfs.clear();
+        vector<bool>visited(nodes,false); // SC - O(V)
+        for(int node=0;node<nodes;node++){  // TC - O(V)+O(E)
+            if(!visited[node]){
+                queue<int>q;            // SC - O(V)
+                q.push(node);
+                visited[node]=true;
+                while(!q.empty()){
+                    int frontNode=q.front();
+                    _bfs.push_back(frontNode);
+                    q.pop();
+                    for(auto &[adjNode,wt]:adjlist[frontNode]){
+                        if(!visited[adjNode]){
+                            q.push(adjNode);
+                            visited[adjNode]=true;
+                        }
+                    }
+                }
+            }
+        }
+        print(_bfs);
+        return ;
+    }
+
+    void dfs_rec(int node,vector<bool>&visited){
+        visited[node]=true;
+        _dfs.push_back(node);
+        for(auto &[adjNode,wt]:adjlist[node]){
+            if(!visited[adjNode]){
+                dfs_rec(adjNode,visited);
             }
         }
     }
-    vector<int>vec=topoSort(k,graphList);
-    for(auto i:vec){
-        ans=ans+char(i+'a');
+
+    void dfs(){
+        _dfs.clear();   
+        vector<bool>visited(nodes,false); // SC - O(V)
+        for(int node=0;node<nodes;node++){  // TC - O(V)+O(E)
+            if(!visited[node]){
+                dfs_rec(node,visited);  // SC - O(V for stack) 
+            }
+        }
+        print(_dfs);
+        return ;
     }
-    return ans;
-}
+
+    void print(vector<int>&vec){
+        for(auto &num:vec)
+            cout<<num<<" ";
+        cout<<endl;
+    }
+
+    void dfs(int node,vector<int>&ans,vector<bool>&visited){
+        visited[node]=true;
+        for(auto [adjNode,wt]:adjlist[node]){
+            if(!visited[adjNode]){
+                dfs(adjNode,ans,visited);
+            }
+        }
+        ans.push_back(node);
+        return;
+    }
+
+    vector<int> toposortdfs(){
+        vector<int>ans;
+        vector<bool>visited(nodes,false);
+
+        for(int node=0;node<nodes;node++){
+            if(!visited[node])
+                dfs(node,ans,visited);
+        }
+        reverse(ans.begin(),ans.end());
+        return ans;
+    }
+
+    vector<int> toposortbfs(){
+        vector<int>ans;
+        vector<bool>visited(nodes,false);
+        vector<int>indegree(nodes,0);
+        queue<int>q;
+
+        for(int node=0;node<nodes;node++){
+            for(auto [adjNode,wt]:adjlist[node]){
+                indegree[adjNode]++;
+            }
+        }
+
+        for(int node=0;node<nodes;node++){
+            if(indegree[node]==0)
+                q.push(node);
+        }
+
+        while(!q.empty()){
+            auto tempNode=q.front();
+            q.pop();
+            ans.push_back(tempNode);
+            for(auto [adjNode,wt]:adjlist[tempNode]){
+                indegree[adjNode]--;
+                if(indegree[adjNode]==0)
+                    q.push(adjNode);
+            }
+        }
+
+        return ans;
+    }
+};
 
 int main(){
     #ifndef ONLINE_JUDGE
         freopen("input.txt","r",stdin);
         freopen("output.txt","w",stdout);
     #endif
-    vector<string>dictionary={"b","aa","aaa"};
+
     
-    cout<<getAlienLanguage(dictionary,2)<<endl;
+    vector<string>words={"baa", "abcd", "abca", "cab", "cad"};
+
+    int nodes=4;
+    vector<vector<int>>input;
+    for(int i=0;i<words.size()-1;i++){
+        string s1=words[i];
+        string s2=words[i+1];
+        int len=min(s1.size(),s2.size());
+        for(int j=0;j<len;j++){
+            if(s1[j]!=s2[j]){
+                input.push_back({s1[j]-'a',s2[j]-'a'});
+                break;
+            }
+        }
+    }
+
+    Graph newGraph=Graph(nodes,input,true);
+    newGraph.printGraph();
+
+    for(auto num:newGraph.toposortbfs()){
+        cout<<char(num+'a')<<" ";
+    }
+    cout<<endl;
+    // newGraph.bfs();
+    // newGraph.dfs();
     return 0;
 }
